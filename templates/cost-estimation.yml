@@ -1,0 +1,18 @@
+parameters:
+  - name: workingDirectory
+    type: string
+    default: '.'
+
+stages:
+  - stage: CostEstimation
+    displayName: 'FinOps Cost Estimation'
+    jobs:
+      - job: Infracost
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - bash: |
+              set -euo pipefail
+              echo "Running Infracost breakdown for ${{ parameters.workingDirectory }}"
+              infracost breakdown --path "${{ parameters.workingDirectory }}" || true
+            displayName: 'Generate Infracost Breakdown'

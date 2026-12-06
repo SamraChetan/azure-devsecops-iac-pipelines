@@ -1,0 +1,25 @@
+parameters:
+  - name: workingDirectory
+    type: string
+    default: '.'
+
+stages:
+  - stage: DriftDetection
+    displayName: 'Scheduled Infrastructure Drift Detection'
+    jobs:
+      - job: DetectDrift
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - bash: |
+              set +e
+              cd "${{ parameters.workingDirectory }}"
+              terraform init -input=false
+              terraform plan -detailed-exitcode -no-color -out=tfplan.binary
+              EXIT_CODE=$?
+              set -e
+              if [ "$EXIT_CODE" -eq 2 ]; then
+                terraform show -json tfplan.binary > tfplan.json
+                python3 scripts/drift-summary.py tfplan.json
+              fi
+            displayName: 'Detect & Summarize Drift'

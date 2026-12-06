@@ -1,0 +1,18 @@
+parameters:
+  - name: workingDirectory
+    type: string
+    default: '.'
+
+stages:
+  - stage: SecurityScan
+    displayName: 'IaC Security & Compliance Scan'
+    jobs:
+      - job: CheckovScan
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - bash: |
+              set -euo pipefail
+              pip install --quiet checkov
+              checkov -d "${{ parameters.workingDirectory }}" --framework terraform --soft-fail
+            displayName: 'Run Checkov Policy Scan'

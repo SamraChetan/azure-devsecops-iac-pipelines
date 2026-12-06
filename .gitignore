@@ -1,0 +1,8 @@
+# Python & Terraform
+__pycache__/
+*.py[cod]
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+.DS_Store
